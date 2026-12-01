@@ -5,6 +5,7 @@ import { formatPassages, Passage } from "./format";
 import { removeCommand } from "./hotkeys";
 import { setUiLanguage, t, uiLang } from "./i18n";
 import { VerseModal } from "./modal";
+import { findReferenceLines } from "./fill";
 import { BibleReference, parseReference } from "./reference";
 import { DEFAULT_SETTINGS, Preset, sortByOrder, VersedropSettings } from "./settings";
 import { VersedropSettingTab } from "./settings-tab";
@@ -35,6 +36,13 @@ export default class VersedropPlugin extends Plugin {
 			name: t.cmdDirect,
 			icon: "zap",
 			editorCallback: (editor: Editor) => this.runDirect(editor, this.settings.picked),
+		});
+
+		this.addCommand({
+			id: "fill-note",
+			name: t.cmdFill,
+			icon: "list-checks",
+			editorCallback: (editor: Editor) => void this.fillNote(editor),
 		});
 
 		for (const p of this.settings.presets) this.registerPreset(p);
@@ -120,6 +128,51 @@ export default class VersedropPlugin extends Plugin {
 		this.insertBelowLine(editor, found.line, formatPassages(found.ref, passages, this.settings));
 	}
 
+	/**
+	 * Inserts the passage under every line that holds only a reference (in the selection, or the whole
+	 * note), in the translations to insert. Lines already followed by a passage are left alone.
+	 */
+	async fillNote(editor: Editor): Promise<void> {
+		const lines = editor.getValue().split("\n");
+		const sel = editor.somethingSelected() ? [editor.getCursor("from").line, editor.getCursor("to").line] : [0, lines.length - 1];
+		const found = findReferenceLines(lines, sel[0], sel[1]);
+		if (!found.length) {
+			new Notice(t.fillNone, 6000);
+			return;
+		}
+		const wanted = new Set(this.settings.picked);
+		const all = this.allTranslations().filter((tr) => wanted.has(tr.id));
+		if (!all.length) {
+			new Notice(t.directNone);
+			return;
+		}
+		const progress = new Notice(t.fillProgress(0, found.length), 0);
+		const blocks: { line: number; text: string }[] = [];
+		const failed: string[] = [];
+		let done = 0;
+		// A few references at a time, so a long outline doesn't flood the sources.
+		const queue = [...found];
+		const worker = async () => {
+			for (let item = queue.shift(); item; item = queue.shift()) {
+				const list = all.filter((tr) => hasBook(tr, item.ref.book.num));
+				const results = await Promise.allSettled(list.map((tr) => this.source.getPassage(tr, item.ref)));
+				const passages: Passage[] = [];
+				results.forEach((r, i) => {
+					if (r.status === "fulfilled" && r.value.length) passages.push({ translation: list[i], verses: r.value });
+				});
+				if (passages.length) blocks.push({ line: item.line, text: formatPassages(item.ref, passages, this.settings) });
+				else failed.push(item.text);
+				progress.setMessage(t.fillProgress(++done, found.length));
+			}
+		};
+		await Promise.all([worker(), worker(), worker()]);
+		progress.hide();
+		// Bottom-up, so earlier line numbers stay valid.
+		blocks.sort((a, b) => b.line - a.line);
+		for (const b of blocks) editor.replaceRange(`\n\n${b.text}\n`, { line: b.line, ch: editor.getLine(b.line).length });
+		new Notice(failed.length ? t.fillDoneWithFailures(blocks.length, failed.join(", ")) : t.fillDone(blocks.length), 8000);
+	}
+
 	private insertBelowLine(editor: Editor, line: number, text: string): void {
 		const end = { line, ch: editor.getLine(line).length };
 		editor.replaceRange(`\n\n${text}\n`, end);
@@ -146,6 +199,14 @@ export default class VersedropPlugin extends Plugin {
 		this.settings = { ...DEFAULT_SETTINGS, ...saved };
 		// Pick the interface language first: commands, defaults and messages below use it.
 		setUiLanguage(this.settings.uiLanguage);
+		// 0.9.0: "Logos · Accordance links" (one dropdown) became a switch per link.
+		const oldLinks = (saved as { appLinks?: string }).appLinks;
+		const hasNew = ["linkLogos", "linkAccordance", "linkBibleHub", "linkInterlinear", "linkGateway"].some((k) => k in saved);
+		if (oldLinks && !hasNew) {
+			this.settings.linkLogos = oldLinks === "logos" || oldLinks === "both";
+			this.settings.linkAccordance = oldLinks === "accordance" || oldLinks === "both";
+		}
+		delete (this.settings as { appLinks?: string }).appLinks;
 		this.settings.custom = this.settings.custom ?? [];
 		this.settings.presets = this.settings.presets ?? [];
 		// 0.3.x stored a single "language" (ko / en / both)

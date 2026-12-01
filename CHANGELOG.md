@@ -3,6 +3,16 @@
 Each release's notes on GitHub are filled in from the matching section below.
 Requires Obsidian 1.13+ since 0.6.0.
 
+## 0.9.0
+
+Bible in your notes.
+
+- **Fill in all references in the note** (new command): inserts the passage under every line that holds only a reference (`요 3:16`, `- Rom 8:28`, `## Ps 23`), in your translations to insert. Works on a selection too, and skips references that already have a passage, front matter, code blocks and quotes.
+- **Comparison table** output style: one column per translation, one row per verse (`4:1` where a chapter changes).
+- **External links** (was *Logos · Accordance links*): switch on Logos, Accordance, **Bible Hub**, **Bible Hub interlinear** and **Bible Gateway** separately. Bible Gateway opens the passage in the version you choose — NIV by default. Your old link choice carries over.
+- Releases now publish automatically when the version in `manifest.json` changes on `main`.
+- Tests are part of the repository (`npm test`) and run before every release; `scripts/gen-zh-tw.cjs` regenerates the Traditional Chinese strings.
+
 ## 0.8.6
 
 - New **Interface language** option (Settings → General): Same as Obsidian, 한국어, English, 简体中文 or 繁體中文. The settings page switches right away; command names in the command palette follow after Obsidian restarts.

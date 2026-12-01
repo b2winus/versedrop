@@ -259,7 +259,7 @@ class JsonFileModal extends FuzzySuggestModal<TFile> {
 }
 
 /** Options that change how an inserted passage looks (the preview redraws when they change). */
-const LOOK_KEYS = new Set(["style", "calloutType", "group", "headerTemplate", "bookName", "verseNumbers", "versePerLine", "citations", "appLinks", "logosVersion", "accordanceModule"]);
+const LOOK_KEYS = new Set(["style", "calloutType", "group", "headerTemplate", "bookName", "verseNumbers", "versePerLine", "citations", "linkLogos", "linkAccordance", "linkBibleHub", "linkInterlinear", "linkGateway", "gatewayVersion", "logosVersion", "accordanceModule"]);
 
 /** Public-domain sample text for the look preview: [translation id, John 3:16, John 3:17]. */
 const PREVIEW_SAMPLES: Record<string, [string, string, string][]> = {
@@ -327,12 +327,15 @@ export class VersedropSettingTab extends PluginSettingTab {
 	getSettingDefinitions(): SettingDefinitionItem[] {
 		const s = this.plugin.settings;
 		const list = this.orderedTranslations();
-		const linkShown = (kind: "logos" | "accordance") => s.appLinks === kind || s.appLinks === "both";
 
 		const all = this.plugin.allTranslations();
 		const insertList = s.picked.map((id) => all.find((tr) => tr.id === id)).filter((tr): tr is Translation => !!tr);
-		const linkLabel = { none: t.sLinksNone, logos: t.sLinksLogos, accordance: t.sLinksAccordance, both: t.sLinksBoth };
-		const styleLabel = { callout: t.sStyleCallout, quote: t.sStyleQuote, plain: t.sStylePlain };
+		const styleLabel = { callout: t.sStyleCallout, quote: t.sStyleQuote, plain: t.sStylePlain, table: t.sStyleTable };
+		const linksOn = () => {
+			const o = this.plugin.settings;
+			const on = [o.linkLogos && "Logos", o.linkAccordance && "Accordance", o.linkBibleHub && "Bible Hub", o.linkInterlinear && "Interlinear", o.linkGateway && "Bible Gateway"].filter(Boolean);
+			return on.length ? on.join(" · ") : t.sLinksNone;
+		};
 
 		return [
 			// ── 1. What gets inserted ────────────────────────────────
@@ -519,27 +522,40 @@ export class VersedropSettingTab extends PluginSettingTab {
 						type: "page",
 						name: t.sLinks,
 						desc: t.sLinksDesc,
-						displayValue: () => linkLabel[this.plugin.settings.appLinks],
+						displayValue: linksOn,
 						items: [
 							{
 								type: "group",
+								heading: t.sLinksApps,
 								items: [
-									{
-										name: t.sAppLinks,
-										aliases: ["logos", "accordance", "ref.ly"],
-										control: { type: "dropdown", key: "appLinks", options: linkLabel },
-									},
+									{ name: "Logos", desc: t.sLinkLogosDesc, aliases: ["ref.ly"], control: { type: "toggle", key: "linkLogos" } },
 									{
 										name: t.sLogosVersion,
 										desc: t.sLogosVersionDesc,
-										visible: () => linkShown("logos"),
+										visible: () => this.plugin.settings.linkLogos,
 										control: { type: "text", key: "logosVersion", placeholder: "NIV" },
 									},
+									{ name: "Accordance", desc: t.sLinkAccordanceDesc, control: { type: "toggle", key: "linkAccordance" } },
 									{
 										name: t.sAccModule,
 										desc: t.sAccModuleDesc,
-										visible: () => linkShown("accordance"),
+										visible: () => this.plugin.settings.linkAccordance,
 										control: { type: "text", key: "accordanceModule", placeholder: "ESVS" },
+									},
+								],
+							},
+							{
+								type: "group",
+								heading: t.sLinksWeb,
+								items: [
+									{ name: "Bible Hub", desc: t.sLinkBibleHubDesc, aliases: ["biblehub"], control: { type: "toggle", key: "linkBibleHub" } },
+									{ name: t.sLinkInterlinear, desc: t.sLinkInterlinearDesc, aliases: ["interlinear", "strong", "인터리니어", "原文"], control: { type: "toggle", key: "linkInterlinear" } },
+									{ name: "Bible Gateway", desc: t.sLinkGatewayDesc, aliases: ["biblegateway", "niv"], control: { type: "toggle", key: "linkGateway" } },
+									{
+										name: t.sGatewayVersion,
+										desc: t.sGatewayVersionDesc,
+										visible: () => this.plugin.settings.linkGateway,
+										control: { type: "text", key: "gatewayVersion", placeholder: "NIV" },
 									},
 								],
 							},

@@ -31,7 +31,7 @@ Search a Bible reference and drop the passage into your note — from free trans
 9. [NET, NIV and ESV](#net-niv-and-esv)
 10. [Using your Accordance modules (Mac)](#using-your-accordance-modules-mac)
 11. [개역개정 and other Korean Bible Society translations](#개역개정-and-other-korean-bible-society-translations)
-12. [Logos and Accordance links](#logos-and-accordance-links)
+12. [External links: Logos, Accordance, Bible Hub, Bible Gateway](#external-links-logos-accordance-bible-hub-bible-gateway)
 13. [Adding other translations](#adding-other-translations)
 14. [Copyright notices and quotation limits](#copyright-notices-and-quotation-limits)
 15. [Output settings](#output-settings)
@@ -48,11 +48,12 @@ Search a Bible reference and drop the passage into your note — from free trans
 - **NET** from its official API and **ESV** with no key, alongside public-domain KJV, WEB, BSB and more; NIV and other licensed translations through your Accordance modules
 - **Accordance (Mac):** pull text from Bible modules you own in Accordance — 개역개정, NIV, NASB and more
 - **Copyright notices added automatically** for copyrighted translations, plus a warning for long quotations
-- **Logos & Accordance links:** each passage can link straight to the same passage in your Bible software
+- **External links:** each passage can link to Logos, Accordance, Bible Hub (parallel and interlinear) and Bible Gateway (NIV or any version)
 - **Add any language from HelloAO:** browse free translations by language (German, French, Spanish, Portuguese, Russian, Italian, Dutch, Latin …) and add them with one click — their own book names and copyright notices come along, and you can type references with those book names (`Johannes 3:16`, `Juan 3:16`)
 - **Backup source:** if bolls.life is unreachable, built-in public-domain texts (KJV, WEB, BSB …) are fetched from HelloAO instead
 - Add any translation from bolls.life by code, or from a JSON file in your vault
-- Callout, blockquote or plain text output, with options for verse numbers, line breaks and bilingual grouping
+- Callout, blockquote, plain text or a **comparison table** (one column per translation), with options for verse numbers, line breaks and bilingual grouping
+- **Fill in a whole outline:** one command inserts the passage under every reference line in the note
 - Interface and built-in help in English, Korean and Chinese (simplified and traditional) — follows Obsidian's language, or pick one under Settings → General → *Interface language*
 
 ## Installation
@@ -115,6 +116,8 @@ Cards load independently, so a slow or failing translation never blocks the othe
 ## Inserting from a reference in your note
 
 Already wrote `Titus 2:11-14` in your sermon notes? Put the cursor on that line (or select the reference) and press your hotkey. The search runs automatically, and the passage is inserted **below** that line, leaving your reference in place. This makes it easy to write an outline with references first and fill in the text later. A line counts as a reference when it contains only the reference (a leading `-`, `*` or `>` is fine).
+
+**Fill in all references at once** — run **Versedrop: Fill in all references in the note** from the command palette. Every line that holds only a reference (`요 3:16`, `- Rom 8:28`, `## Ps 23`) gets its passage below it, in your translations to insert. Select part of the note first to fill only that part. References that already have a passage under them are skipped, as are front matter, code blocks and quotes, so it is safe to run again after adding more references.
 
 ## Hotkeys and presets
 
@@ -190,7 +193,7 @@ Tobit, Judith, Wisdom, Sirach, Baruch, 1–2 Maccabees and the Greek additions t
 
 ### Choosing your translations
 
-The settings page is short on purpose: what you insert and how the search window behaves are on the first screen, and everything else is one click away under **More** — *My translations*, *How passages look* (with a live preview), *Hotkeys and presets*, *Logos · Accordance links* and *Help*.
+The settings page is short on purpose: what you insert and how the search window behaves are on the first screen, and everything else is one click away under **More** — *My translations*, *How passages look* (with a live preview), *Hotkeys and presets*, *External links* and *Help*.
 
 The first screen:
 
@@ -213,6 +216,7 @@ Translations such as 개역개정, 공동번역, NIV or NASB have no free source
 **NIV** is licensed by Biblica and is not built in. The ways to use it:
 
 - **Accordance** — if you own the NIV module, add it as an [Accordance module](#using-your-accordance-modules-mac) (e.g. `NIV11`). The text stays on your Mac and the right copyright notice is added automatically.
+- **Bible Gateway link** — turn on *Bible Gateway* under *External links* (NIV by default) to open each passage in the NIV.
 - **Logos links** — set *Logos version* to `NIV` so the link beside each passage opens it in the NIV.
 
 ## Using your Accordance modules (Mac)
@@ -248,21 +252,24 @@ If you own Bible modules in [Accordance](https://www.accordancebible.com), Verse
 - Or connect a JSON file you are licensed to use.
 - 새번역 is available from bolls.life but **off by default**; turn it on only for personal study.
 
-## Logos and Accordance links
+## External links: Logos, Accordance, Bible Hub, Bible Gateway
 
-Logos offers no official way for other apps to read Bible text, and its resources are encrypted, so Versedrop can't fetch text from Logos. Instead it can add a link next to every passage that opens it in your Logos — and the same for Accordance.
+Versedrop can add links next to every passage header. Turn each one on in Settings → Versedrop → *More* → *External links*.
 
-1. Settings → Versedrop → *More* → *Logos · Accordance links* → **Add links**: choose **Logos**, **Accordance** or **Both**.
-2. **Logos version** — the version to open, e.g. `ESV` or `NASB95`. Leave it empty to use your preferred Bible in Logos.
-3. **Accordance link module** — the module to open, e.g. `ESVS`. Leave it empty for your default text. Passages fetched from an Accordance module always link to that module.
+| Link | Opens | Notes |
+|---|---|---|
+| **Logos** | the passage in your Logos ([ref.ly](https://ref.ly)) | *Logos version*, e.g. `ESV` or `NIV`; empty = your preferred Bible |
+| **Accordance** | the passage in your Accordance (`accord://`) | *Accordance link module*, e.g. `ESVS`; passages fetched from a module link to that module |
+| **Bible Hub** | many translations of the verse side by side | Bible Hub has no deuterocanonical books |
+| **Interlinear (Bible Hub)** | Greek or Hebrew word by word, with Strong's numbers | |
+| **Bible Gateway** | the passage in the version you choose | *Bible Gateway version*, `NIV` by default — the easiest way to read NIV, NASB or NLT next to your notes |
 
 ```markdown
-> [!quote] Romans 8:28, 31-39 (WEB) · [Logos](https://ref.ly/Rom8.28-39;ESV) · [Accordance](accord://read/ESVS?Romans_8:28-39)
+> [!quote] Romans 8:28 (KJV) · [Logos](https://ref.ly/Rom8.28;ESV) · [Bible Hub](https://biblehub.com/romans/8-28.htm) · [Interlinear](https://biblehub.com/interlinear/romans/8-28.htm) · [Bible Gateway](https://www.biblegateway.com/passage/?search=Romans%208%3A28&version=NIV)
 ```
 
-- Logos links use [ref.ly](https://ref.ly) and open in Logos desktop, mobile or the web app.
-- Accordance links use `accord://` and open the Accordance app on that computer.
-- A link covers one continuous span, so `Rom 8:28, 31-39` links to 8:28–39.
+- Logos offers no official way for other apps to read Bible text (its resources are encrypted), so Versedrop links to Logos instead of fetching from it.
+- Logos, Accordance and Bible Gateway links cover the whole passage; Bible Hub opens its first verse (or the chapter). `Rom 8:28, 31-39` links to 8:28–39.
 
 ## Adding other translations
 
@@ -338,7 +345,7 @@ You may need the publisher's permission if you keep collecting passages into wha
 
 | Setting | What it does |
 |---|---|
-| **Block style** | **Callout** (default), **Blockquote** (reference at the bottom), or **Plain text** |
+| **Block style** | **Callout** (default), **Blockquote** (reference at the bottom), **Plain text**, or **Comparison table** — one column per translation, one row per verse |
 | **Callout type** | The callout name, e.g. `quote`, `bible`, `note`. Custom names work with your own CSS. |
 | **Group translations into one block** | Off: one block per translation. On: one block titled by the reference with each translation labelled — handy for side-by-side Korean/English |
 | **Header format** | Template for the block title. Variables: `{ref}` `{book}` `{chapter}` `{verses}` `{version}` `{abbr}`. Default `{ref} ({abbr})` → *John 3:16 (KJV)* |
@@ -357,6 +364,17 @@ Grouped example:
 >
 > **King James Version**
 > ¹⁶For God so loved the world …
+```
+
+Comparison table example:
+
+```markdown
+**요한복음 3:16-17 · John 3:16-17**
+
+| | 개역한글 | KJV |
+|---|---|---|
+| 16 | 하나님이 세상을 이처럼 사랑하사 … | For God so loved the world … |
+| 17 | 하나님이 그 아들을 세상에 보내신 것은 … | For God sent not his Son … |
 ```
 
 ## Troubleshooting
@@ -402,7 +420,7 @@ The plugin's settings tab also has a **Help** section at the bottom covering the
 9. [NET, NIV, ESV](#net-niv-esv)
 10. [Accordance 역본 연결하기 (Mac)](#accordance-역본-연결하기-mac)
 11. [개역개정 등 대한성서공회 역본](#개역개정-등-대한성서공회-역본)
-12. [Logos·Accordance 링크](#logosaccordance-링크)
+12. [외부 링크: Logos, Accordance, Bible Hub, Bible Gateway](#외부-링크-logos-accordance-bible-hub-bible-gateway)
 13. [다른 역본 추가하기](#다른-역본-추가하기)
 14. [출처 표기와 인용 범위](#출처-표기와-인용-범위)
 15. [삽입 형식 설정](#삽입-형식-설정)
@@ -419,11 +437,12 @@ The plugin's settings tab also has a **Help** section at the bottom covering the
 - 공개 역본(KJV, WEB, BSB 등)에 **NET**(공식 API)과 **ESV**(키 필요 없음) 지원, NIV 같은 저작권 역본은 Accordance 모듈로 연결
 - **Accordance (Mac):** Accordance에서 구입한 역본(개역개정, NIV, NASB 등)의 본문을 바로 가져오기
 - 저작권 역본에 **출처 문구 자동 표기**, 많은 분량을 인용하면 경고
-- **Logos·Accordance 링크:** 구절마다 내 성경 프로그램에서 바로 열리는 링크 추가
+- **외부 링크:** 구절마다 Logos·Accordance·Bible Hub(역본 비교·인터리니어)·Bible Gateway(NIV 등) 링크 추가
 - **HelloAO에서 어떤 언어든 추가:** 독일어·프랑스어·스페인어·포르투갈어·러시아어·이탈리아어·네덜란드어·라틴어 등 무료 역본을 언어별로 찾아 클릭 한 번에 추가. 그 역본의 책 이름과 저작권 안내가 함께 들어오고, 그 책 이름으로도 검색돼요(`Johannes 3:16`, `Juan 3:16`)
 - **예비 소스:** bolls.life에 접속이 안 되면 기본 공개 역본(KJV, WEB, BSB 등)을 HelloAO에서 대신 가져와요
 - bolls.life 역본 코드나 볼트 안 JSON 파일로 역본 추가
-- 콜아웃·인용문·일반 텍스트 형식, 절 번호, 줄바꿈, 한영 병기 묶기 옵션
+- 콜아웃·인용문·일반 텍스트·**대조 표**(역본마다 열) 형식, 절 번호, 줄바꿈, 한영 병기 묶기 옵션
+- **개요 한 번에 채우기:** 명령 하나로 노트의 구절 줄마다 본문을 넣어요
 - 한국어·영어·중국어(간체·번체) 화면과 도움말 — Obsidian 언어를 따르거나, 설정 → 기본 설정 → *화면 언어*에서 직접 골라요
 
 ## 설치하기
@@ -486,6 +505,8 @@ The plugin's settings tab also has a **Help** section at the bottom covering the
 ## 노트에 적어 둔 구절로 바로 가져오기
 
 설교 원고에 `딛 2:11-14`라고 적어 두셨나요? 그 줄에 커서를 두거나 구절을 드래그로 선택하고 단축키를 누르세요. 검색이 자동으로 실행되고, 본문은 그 줄 **아래**에 들어가요. 적어 둔 구절 표기는 그대로 남습니다. 개요와 본문 구절을 먼저 쭉 적어 두고 나중에 본문을 하나씩 채울 때 편해요. 줄에 구절 표기만 있을 때 구절로 인식해요(앞의 `-`, `*`, `>`는 괜찮아요).
+
+**노트의 구절 한 번에 채우기** — 명령 팔레트에서 **Versedrop: 노트의 구절 모두 채우기**를 실행하세요. 구절만 적힌 줄(`요 3:16`, `- 롬 8:28`, `## 시 23`)마다 그 아래에 본문이 넣을 역본으로 들어가요. 일부만 채우려면 그 부분을 먼저 선택하세요. 이미 본문이 아래에 있는 구절, 프론트매터, 코드 블록, 인용문은 건너뛰니 구절을 더 적은 뒤 다시 실행해도 괜찮아요.
 
 ## 단축키와 프리셋
 
@@ -561,7 +582,7 @@ The plugin's settings tab also has a **Help** section at the bottom covering the
 
 ### 내 역본 고르기
 
-설정 화면은 일부러 짧게 만들었어요. 첫 화면에는 넣을 역본과 검색 창 동작만 있고, 나머지는 **더 보기**에서 한 번 눌러 들어가요 — *내 역본*, *노트에 들어가는 모양*(미리 보기 포함), *단축키와 프리셋*, *Logos · Accordance 링크*, *도움말*.
+설정 화면은 일부러 짧게 만들었어요. 첫 화면에는 넣을 역본과 검색 창 동작만 있고, 나머지는 **더 보기**에서 한 번 눌러 들어가요 — *내 역본*, *노트에 들어가는 모양*(미리 보기 포함), *단축키와 프리셋*, *외부 링크*, *도움말*.
 
 첫 화면과 역본 관리는 이렇게 돼요.
 
@@ -584,6 +605,7 @@ The plugin's settings tab also has a **Help** section at the bottom covering the
 **NIV**는 Biblica가 사용 허락을 관리하는 역본이라 기본으로 넣지 않았어요. 이렇게 쓸 수 있어요.
 
 - **Accordance** — NIV 모듈을 가지고 계시면 [Accordance 모듈](#accordance-역본-연결하기-mac)로 추가하세요(예: `NIV11`). 본문은 내 Mac 안에서만 오가고, 맞는 출처 문구가 자동으로 붙어요.
+- **Bible Gateway 링크** — *외부 링크*에서 *Bible Gateway*를 켜면(기본 NIV) 구절마다 NIV로 바로 열어 볼 수 있어요.
 - **Logos 링크** — *Logos 역본*을 `NIV`로 정하면 구절 옆 링크가 NIV로 열려요.
 
 ## Accordance 역본 연결하기 (Mac)
@@ -619,21 +641,24 @@ The plugin's settings tab also has a **Help** section at the bottom covering the
 - 또는 사용 권한이 있는 JSON 파일을 연결할 수 있어요.
 - 새번역은 bolls.life에서 가져올 수 있지만 **기본으로 꺼져 있어요.** 개인 묵상·연구용으로만 켜서 쓰세요.
 
-## Logos·Accordance 링크
+## 외부 링크: Logos, Accordance, Bible Hub, Bible Gateway
 
-Logos는 외부 프로그램이 성경 본문을 읽을 수 있는 공식 방법을 제공하지 않고, 리소스도 암호화되어 있어서 Logos 본문은 가져올 수 없어요. 대신 구절 제목 옆에 **내 Logos에서 바로 열리는 링크**를 붙일 수 있습니다. Accordance 링크도 같은 방식으로 붙일 수 있어요.
+구절 제목 옆에 링크를 붙일 수 있어요. 설정 → Versedrop → *더 보기* → *외부 링크*에서 링크마다 켜고 끄세요.
 
-1. 설정 → Versedrop → *더 보기* → *Logos · Accordance 링크* → **링크 붙이기**에서 **Logos**, **Accordance**, **둘 다** 중 하나를 고릅니다.
-2. **Logos 역본** — Logos에서 열 역본 약어. 예: `ESV`, `NASB95`. 비워 두면 Logos의 기본 성경으로 열려요.
-3. **Accordance 링크 모듈** — 링크로 열 모듈 약어. 예: `ESVS`. 비워 두면 Accordance 기본 텍스트로 열려요. Accordance 모듈에서 가져온 구절은 자동으로 그 모듈로 연결됩니다.
+| 링크 | 여는 곳 | 참고 |
+|---|---|---|
+| **Logos** | 내 Logos에서 그 구절 ([ref.ly](https://ref.ly)) | *Logos 역본* 예: `ESV`, `NIV`. 비우면 Logos 기본 성경 |
+| **Accordance** | 내 Accordance에서 그 구절 (`accord://`) | *Accordance 링크 모듈* 예: `ESVS`. Accordance 모듈에서 가져온 구절은 그 모듈로 |
+| **Bible Hub** | 여러 역본을 한 화면에서 비교 | 외경은 Bible Hub에 없어요 |
+| **인터리니어 (Bible Hub)** | 헬라어·히브리어 원문을 단어별 Strong's 번호와 함께 | |
+| **Bible Gateway** | 고른 역본으로 그 구절 | *Bible Gateway 역본* 기본값 `NIV`. NIV·NASB·NLT를 노트 옆에서 볼 때 가장 쉬운 방법 |
 
 ```markdown
-> [!quote] 로마서 8:28, 31-39 (개역한글) · [Logos](https://ref.ly/Rom8.28-39;ESV) · [Accordance](accord://read/ESVS?Romans_8:28-39)
+> [!quote] 로마서 8:28 (개역한글) · [Logos](https://ref.ly/Rom8.28;ESV) · [Bible Hub](https://biblehub.com/romans/8-28.htm) · [Interlinear](https://biblehub.com/interlinear/romans/8-28.htm) · [Bible Gateway](https://www.biblegateway.com/passage/?search=Romans%208%3A28&version=NIV)
 ```
 
-- Logos 링크는 [ref.ly](https://ref.ly) 형식이라 Logos 데스크톱, 모바일, 웹 어디서든 열려요.
-- Accordance 링크는 `accord://` 형식이라 그 컴퓨터의 Accordance 앱에서 열려요.
-- 링크는 하나의 연속 범위로 만들어져요. 그래서 `롬 8:28, 31-39`는 8:28–39로 연결됩니다.
+- Logos는 외부 프로그램이 본문을 읽을 공식 방법이 없고 리소스도 암호화되어 있어서, 본문 대신 링크로 연결해요.
+- Logos·Accordance·Bible Gateway 링크는 구절 범위 전체로, Bible Hub는 첫 절(또는 그 장)로 열려요. `롬 8:28, 31-39`는 8:28–39로 연결돼요.
 
 ## 다른 역본 추가하기
 
@@ -709,7 +734,7 @@ Logos는 외부 프로그램이 성경 본문을 읽을 수 있는 공식 방법
 
 | 설정 | 하는 일 |
 |---|---|
-| **블록 형태** | **콜아웃**(기본), **인용문**(구절 표기가 아래에 붙음), **일반 텍스트** |
+| **블록 형태** | **콜아웃**(기본), **인용문**(구절 표기가 아래에 붙음), **일반 텍스트**, **대조 표**(역본마다 열, 절마다 행) |
 | **콜아웃 종류** | 콜아웃 이름. 예: `quote`, `bible`, `note`. 직접 만든 이름도 CSS와 함께 쓸 수 있어요. |
 | **여러 역본을 한 블록으로 묶기** | 끄면 역본마다 블록이 따로 생기고, 켜면 구절 제목 하나 아래 역본별로 나뉘어 들어가요. 한영 대조에 좋아요. |
 | **제목 형식** | 블록 제목 템플릿. 변수: `{ref}` `{book}` `{chapter}` `{verses}` `{version}` `{abbr}`. 기본값 `{ref} ({abbr})` → *요한복음 3:16 (개역한글)* |
@@ -724,7 +749,7 @@ Logos는 외부 프로그램이 성경 본문을 읽을 수 있는 공식 방법
 | 상황 | 추천 |
 |---|---|
 | 묵상·설교 준비 노트 | 콜아웃 + 윗첨자 절 번호 (기본값) |
-| 한영 대조 성경공부 자료 | 언어 *함께* + 한 블록으로 묶기 켜기 |
+| 한영 대조 성경공부 자료 | 대조 표, 또는 한 블록으로 묶기 켜기 |
 | 주보·설교 원고에 깔끔하게 | 일반 텍스트 + 절 번호 표시 안 함 |
 | 시편·지혜서 | 절마다 줄바꿈 켜기 |
 
@@ -810,7 +835,11 @@ Versedrop이 묵상과 설교 준비에 도움이 되셨다면 후원으로 응�
 npm install
 npm run dev     # watch
 npm run build   # type-check + production build
+npm test        # tests (Node, no Obsidian needed)
+node scripts/gen-zh-tw.cjs   # regenerate Traditional Chinese strings after editing src/i18n-zh.ts
 ```
+
+Releases are automatic: bump the version in `manifest.json`, `package.json` and `versions.json`, add a `## <version>` section to `CHANGELOG.md`, and push to `main`. GitHub Actions tests, builds and publishes the release with that section as its notes.
 
 ## Credits
 

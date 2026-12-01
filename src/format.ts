@@ -1,11 +1,10 @@
 import { BookInfo } from "./books";
 import { BibleReference, passageLabel, versesLabel } from "./reference";
-import { accordanceUrl, logosUrl } from "./links";
+import { accordanceUrl, bibleGatewayUrl, bibleHubUrl, interlinearUrl, logosUrl } from "./links";
 import { isCopyrighted, noticeFor, Translation, Verse } from "./sources";
 
-export type OutputStyle = "callout" | "quote" | "plain";
+export type OutputStyle = "callout" | "quote" | "plain" | "table";
 export type VerseNumberStyle = "none" | "plain" | "sup";
-export type AppLinks = "none" | "logos" | "accordance" | "both";
 export type CitationMode = "copyrighted" | "all" | "off";
 
 export interface FormatOptions {
@@ -16,7 +15,14 @@ export interface FormatOptions {
 	verseNumbers: VerseNumberStyle;
 	versePerLine: boolean;
 	headerTemplate: string;
-	appLinks: AppLinks;
+	/** Links added beside the reference */
+	linkLogos: boolean;
+	linkAccordance: boolean;
+	linkBibleHub: boolean;
+	linkInterlinear: boolean;
+	linkGateway: boolean;
+	/** Bible Gateway version for its link, e.g. NIV */
+	gatewayVersion: string;
 	/** Logos version for ref.ly links, e.g. ESV (empty = user's preferred Bible) */
 	logosVersion: string;
 	/** Accordance module for accord:// links, e.g. ESVS (empty = default text) */
@@ -70,15 +76,64 @@ function header(ref: BibleReference, tr: Translation, o: FormatOptions): string 
 	return o.headerTemplate.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m).trim();
 }
 
-/** " · [Logos](…) · [Accordance](…)" or "" depending on settings. */
+/** " · [Logos](…) · [Bible Hub](…) …" or "" depending on settings. */
 function appLinks(ref: BibleReference, o: FormatOptions, tr?: Translation): string {
 	const out: string[] = [];
-	if (o.appLinks === "logos" || o.appLinks === "both") out.push(`[Logos](${logosUrl(ref, o.logosVersion)})`);
-	if (o.appLinks === "accordance" || o.appLinks === "both") {
+	if (o.linkLogos) out.push(`[Logos](${logosUrl(ref, o.logosVersion)})`);
+	if (o.linkAccordance) {
 		const module = tr?.source === "accordance" && tr.module ? tr.module : o.accordanceModule;
 		out.push(`[Accordance](${accordanceUrl(ref, module)})`);
 	}
+	const hub = o.linkBibleHub ? bibleHubUrl(ref) : null;
+	if (hub) out.push(`[Bible Hub](${hub})`);
+	const inter = o.linkInterlinear ? interlinearUrl(ref) : null;
+	if (inter) out.push(`[Interlinear](${inter})`);
+	if (o.linkGateway) out.push(`[Bible Gateway](${bibleGatewayUrl(ref, o.gatewayVersion)})`);
 	return out.length ? ` · ${out.join(" · ")}` : "";
+}
+
+/** "|" and line breaks would break a table cell. */
+function cell(text: string): string {
+	return text.replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ");
+}
+
+/**
+ * Side-by-side table: a column per translation, a row per verse ("4:1" where a chapter changes).
+ * Verses missing from a translation (different versification) leave an empty cell.
+ */
+function tableBlock(ref: BibleReference, usable: Passage[], o: FormatOptions): string {
+	const title = [...new Set(usable.map((p) => refLabel(ref, p.translation.lang, o.bookName, p.translation.script, p.translation.bookNames)))].join(" · ");
+	const accTr = usable.find((p) => p.translation.source === "accordance")?.translation;
+	const key = (v: Verse) => `${v.chapter ?? ref.chapter}:${v.verse}`;
+	const rows: { key: string; label: string }[] = [];
+	const seen = new Set<string>();
+	let lastChapter: number | undefined;
+	for (const p of usable)
+		for (const v of p.verses) {
+			const k = key(v);
+			if (seen.has(k)) continue;
+			seen.add(k);
+			rows.push({ key: k, label: "" });
+		}
+	// Order rows by chapter, then verse; label "4:1" when the chapter changes after the first.
+	rows.sort((a, b) => {
+		const [ac, av] = a.key.split(":").map(Number);
+		const [bc, bv] = b.key.split(":").map(Number);
+		return ac - bc || av - bv;
+	});
+	for (const r of rows) {
+		const [c, v] = r.key.split(":").map(Number);
+		r.label = lastChapter !== undefined && c !== lastChapter ? `${c}:${v}` : String(v);
+		if (lastChapter === undefined || c !== lastChapter) lastChapter = c;
+	}
+	const head = usable.map((p) => cell(p.translation.linkAbbr && p.translation.link ? `[${p.translation.abbr}](${p.translation.link})` : p.translation.abbr));
+	const texts = usable.map((p) => new Map(p.verses.map((v) => [key(v), v.text])));
+	const lines = [`| | ${head.join(" | ")} |`, `|---|${usable.map(() => "---").join("|")}|`];
+	for (const r of rows) lines.push(`| ${r.label} | ${texts.map((m) => cell(m.get(r.key) ?? "")).join(" | ")} |`);
+	const notices = [...new Set(usable.map((p) => noticeLine(p.translation, o)).filter(Boolean))];
+	const out = [`**${title}**${appLinks(ref, o, accTr)}`, "", ...lines];
+	if (notices.length) out.push("", notices.join("  \n"));
+	return out.join("\n");
 }
 
 /** The copyright notice line for a translation, or "" when none should be shown. */
@@ -133,6 +188,7 @@ function wrap(headerText: string, links: string, lines: string[], notices: strin
 export function formatPassages(ref: BibleReference, passages: Passage[], o: FormatOptions): string {
 	const usable = passages.filter((p) => p.verses.length);
 	if (!usable.length) return "";
+	if (o.style === "table") return tableBlock(ref, usable, o);
 
 	if (!o.group || usable.length === 1) {
 		return usable

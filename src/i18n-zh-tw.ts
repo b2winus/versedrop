@@ -2,7 +2,7 @@ import type { Strings } from "./i18n";
 
 /**
  * Traditional Chinese (Taiwan) interface — GENERATED from i18n-zh.ts with OpenCC (s2twp).
- * Edit i18n-zh.ts and regenerate rather than editing this file by hand.
+ * Edit i18n-zh.ts and run `node scripts/gen-zh-tw.cjs` rather than editing this file by hand.
  */
 export const zhTW: Strings = {
 	cmdInsert: "搜尋並插入經文",
@@ -153,6 +153,22 @@ export const zhTW: Strings = {
 	sUiLanguageDesc: "Versedrop 設定、搜尋視窗和幫助使用的語言。",
 	sUiLangAuto: "跟隨 Obsidian",
 	sUiLangRestart: "命令面板中的命令名稱會在重新啟動 Obsidian 後更改。",
+	cmdFill: "填入筆記中的所有經文",
+	fillNone: "沒有找到要填入的經文行。一行中只能有經文出處（例如 約3:16）；下面已經有經文的出處會跳過。",
+	fillProgress: (n: number, total: number) => `正在填入經文… ${n}/${total}`,
+	fillDone: (n: number) => `已填入 ${n} 處經文。`,
+	fillDoneWithFailures: (n: number, refs: string) => `已填入 ${n} 處經文。未能獲取：${refs}`,
+	sStyleTable: "對照表",
+	sLinksApps: "應用",
+	sLinksWeb: "網站",
+	sLinkLogosDesc: "在你的 Logos 中開啟這段經文（ref.ly）。",
+	sLinkAccordanceDesc: "在你的 Accordance 中開啟這段經文。",
+	sLinkBibleHubDesc: "在一個頁面中對照多個譯本。",
+	sLinkInterlinear: "原文對照（Bible Hub）",
+	sLinkInterlinearDesc: "逐字檢視希臘文、希伯來文原文和 Strong's 編號。",
+	sLinkGatewayDesc: "用你選擇的譯本（例如 NIV）開啟經文——適合檢視 Versedrop 沒有的譯本。",
+	sGatewayVersion: "Bible Gateway 譯本",
+	sGatewayVersionDesc: "Bible Gateway 的譯本縮寫（例如 NIV、NASB、NLT、CUVS）。",
 	sMyTranslations: "我的譯本",
 	sMyTranslationsDesc: "搜尋視窗中顯示的譯本。拖動調整順序 · ✎ 編輯 · 刪除。用 + 新增。",
 	sNoTranslations: "還沒有譯本。點選 + 新增。",
@@ -202,8 +218,8 @@ export const zhTW: Strings = {
 	sKindAccordance: "Accordance",
 	sTest: "測試連線",
 	sRemove: "刪除",
-	sLinks: "Logos · Accordance 連結",
-	sLinksDesc: "在經文標題旁新增連結，點選即可在 Logos 或 Accordance 中開啟這段經文。",
+	sLinks: "外部連結",
+	sLinksDesc: "在經文標題旁新增 Logos、Accordance、Bible Hub 或 Bible Gateway 連結。",
 	sAppLinks: "新增連結",
 	sLinksNone: "無",
 	sLinksLogos: "Logos",
@@ -304,6 +320,7 @@ export const zhTW: Strings = {
 			paras: [
 				"在上面的「快捷鍵與預設」中點「設定快捷鍵」，會開啟只顯示 Versedrop 的 Obsidian 快捷鍵頁面。點命令旁的 +，再按下想要的按鍵。",
 				"「用預設譯本直接插入（不開啟視窗）」會把游標所在行（或選中文字）的經文出處，直接用 要插入的譯本插入——適合先寫好提綱、再逐條填入經文。",
+				"「填入筆記中的所有經文」會在每個只寫了出處的行下面插入經文。先選中筆記的一部分再執行，就只填入那一部分；下面已有經文的出處會跳過。",
 				"預設是常一起使用的譯本組合（例如中英對照、原文對照）。每個預設都有自己的命令和快捷鍵：在經文出處上執行時直接插入；在其他地方執行時開啟已選好這些譯本的搜尋視窗。",
 			],
 		},
